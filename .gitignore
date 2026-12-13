@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment & local files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Screen recordings (exceed GitHub 100 MB limit)
+Recording *.mp4
