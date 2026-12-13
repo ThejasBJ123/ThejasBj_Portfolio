@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { ArrowUp } from 'lucide-react';
-import { DOORS, DoorId } from './data/portfolioData';
+import { DoorId } from './data/portfolioData';
 import { AmbientCanvas } from './components/AmbientCanvas';
 import { Navbar } from './components/Navbar';
 import { PullCord } from './components/PullCord';
 import { HeroSection } from './components/HeroSection';
-import { DoorsSection } from './components/DoorsSection';
-import { ProjectShowcase } from './components/ProjectShowcase';
+import { ProcessSection } from './components/ProcessSection';
+import { ProjectFilter, ProjectShowcase } from './components/ProjectShowcase';
 import { StoryTimeline } from './components/StoryTimeline';
 import { FooterCTA } from './components/FooterCTA';
 import { HireModal } from './components/HireModal';
@@ -15,8 +15,7 @@ import { AbilityCardModal } from './components/AbilityCardModal';
 
 export function App() {
   const [darkRoom, setDarkRoom] = useState(false);
-  const [activeDoor, setActiveDoor] = useState<DoorId | null>(null);
-  const [enteringDoor, setEnteringDoor] = useState<DoorId | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<ProjectFilter>('all');
   const [activeSection, setActiveSection] = useState('home');
   const [hireOpen, setHireOpen] = useState(false);
   const [abilityOpen, setAbilityOpen] = useState(false);
@@ -47,10 +46,19 @@ export function App() {
 
     const onScroll = () => {
       setShowScrollTop(window.scrollY > 360);
+      const midY = window.innerHeight * 0.45;
       const storyEl = document.getElementById('story');
-      if (storyEl) {
-        const rect = storyEl.getBoundingClientRect();
-        setActiveSection(rect.top < window.innerHeight * 0.5 ? 'story' : 'home');
+      const projectsEl = document.getElementById('projects');
+      const processEl = document.getElementById('process');
+
+      if (storyEl && storyEl.getBoundingClientRect().top < midY) {
+        setActiveSection('story');
+      } else if (projectsEl && projectsEl.getBoundingClientRect().top < midY) {
+        setActiveSection('projects');
+      } else if (processEl && processEl.getBoundingClientRect().top < midY) {
+        setActiveSection('process');
+      } else {
+        setActiveSection('home');
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -81,51 +89,10 @@ export function App() {
     }
   };
 
-  const handleEnterDoor = (doorId: DoorId) => {
-    if (enteringDoor) return;
-    setEnteringDoor(doorId);
-    window.setTimeout(() => {
-      setActiveDoor(doorId);
-      setEnteringDoor(null);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    }, 520);
+  const handleSelectCategory = (doorId: DoorId) => {
+    setSelectedCategory(doorId);
+    window.setTimeout(() => scrollToElement('projects'), 40);
   };
-
-  const handleSelectDoorDirect = (doorId: DoorId) => {
-    if (activeDoor) {
-      setActiveDoor(doorId);
-      scrollToTop();
-    } else {
-      handleEnterDoor(doorId);
-    }
-  };
-
-  const handleBackToDoors = () => {
-    setActiveDoor(null);
-    window.setTimeout(() => {
-      scrollToElement('doors');
-    }, 60);
-  };
-
-  const handleNavigateHome = () => {
-    if (activeDoor) {
-      setActiveDoor(null);
-      window.setTimeout(scrollToTop, 60);
-    } else {
-      scrollToTop();
-    }
-  };
-
-  const handleNavigateSection = (sectionId: string) => {
-    if (activeDoor) {
-      setActiveDoor(null);
-      window.setTimeout(() => scrollToElement(sectionId), 80);
-    } else {
-      scrollToElement(sectionId);
-    }
-  };
-
-  const currentDoor = activeDoor ? DOORS.find((d) => d.id === activeDoor) ?? null : null;
 
   return (
     <div className="plaster-bg min-h-screen text-[var(--text-primary)] relative selection:bg-[#5d6e58] selection:text-white">
@@ -135,11 +102,10 @@ export function App() {
       {/* Top Navigation */}
       <Navbar
         activeSection={activeSection}
-        activeDoor={activeDoor}
         darkRoom={darkRoom}
-        onNavigateHome={handleNavigateHome}
-        onSelectDoor={handleSelectDoorDirect}
-        onNavigateSection={handleNavigateSection}
+        onNavigateHome={scrollToTop}
+        onSelectCategory={handleSelectCategory}
+        onNavigateSection={scrollToElement}
         onOpenHire={() => setHireOpen(true)}
       />
 
@@ -148,42 +114,30 @@ export function App() {
 
       {/* Main Content */}
       <main>
-        {currentDoor ? (
-          <ProjectShowcase
-            door={currentDoor}
-            darkRoom={darkRoom}
-            onBackToDoors={handleBackToDoors}
-            onSwitchDoor={(doorId) => {
-              setActiveDoor(doorId);
-              scrollToTop();
-            }}
-            onOpenHire={() => setHireOpen(true)}
-          />
-        ) : (
-          <>
-            <HeroSection
-              darkRoom={darkRoom}
-              onOpenHire={() => setHireOpen(true)}
-              onSeeWork={() => scrollToElement('doors')}
-              onOpenAbilityCard={() => setAbilityOpen(true)}
-            />
+        <HeroSection
+          darkRoom={darkRoom}
+          onOpenHire={() => setHireOpen(true)}
+          onSeeWork={() => scrollToElement('projects')}
+          onOpenAbilityCard={() => setAbilityOpen(true)}
+        />
 
-            <DoorsSection
-              darkRoom={darkRoom}
-              enteringDoor={enteringDoor}
-              onEnterDoor={handleEnterDoor}
-            />
+        <ProcessSection darkRoom={darkRoom} />
 
-            <StoryTimeline darkRoom={darkRoom} />
-          </>
-        )}
+        <ProjectShowcase
+          selectedCategory={selectedCategory}
+          darkRoom={darkRoom}
+          onSelectCategory={setSelectedCategory}
+          onOpenHire={() => setHireOpen(true)}
+        />
+
+        <StoryTimeline darkRoom={darkRoom} />
 
         <FooterCTA
           onOpenHire={() => setHireOpen(true)}
-          onSeeWork={() => handleNavigateSection('doors')}
-          onSelectDoor={handleSelectDoorDirect}
-          onNavigateHome={handleNavigateHome}
-          onNavigateStory={() => handleNavigateSection('story')}
+          onSeeWork={() => scrollToElement('projects')}
+          onSelectDoor={handleSelectCategory}
+          onNavigateHome={scrollToTop}
+          onNavigateStory={() => scrollToElement('story')}
           onOpenAbilityCard={() => setAbilityOpen(true)}
           onBackToTop={scrollToTop}
         />

@@ -4,10 +4,9 @@ import { DOORS, DoorId, PROFILE } from '../data/portfolioData';
 
 interface NavbarProps {
   activeSection: string;
-  activeDoor: DoorId | null;
   darkRoom: boolean;
   onNavigateHome: () => void;
-  onSelectDoor: (doorId: DoorId) => void;
+  onSelectCategory: (doorId: DoorId) => void;
   onNavigateSection: (sectionId: string) => void;
   onOpenHire: () => void;
 }
@@ -35,10 +34,9 @@ function formatBengaluruClock(date: Date) {
 
 export function Navbar({
   activeSection,
-  activeDoor,
   darkRoom,
   onNavigateHome,
-  onSelectDoor,
+  onSelectCategory,
   onNavigateSection,
   onOpenHire,
 }: NavbarProps) {
@@ -94,19 +92,29 @@ export function Navbar({
             type="button"
             onClick={onNavigateHome}
             className={`cursor-pointer transition ${
-              !activeDoor && activeSection === 'home' ? activeTextClass : navTextClass
+              activeSection === 'home' ? activeTextClass : navTextClass
             }`}
           >
             Home
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateSection('process')}
+            className={`cursor-pointer transition ${
+              activeSection === 'process' ? activeTextClass : navTextClass
+            }`}
+          >
+            Process
           </button>
 
           {DOORS.map((door) => (
             <button
               key={door.id}
               type="button"
-              onClick={() => onSelectDoor(door.id)}
+              onClick={() => onSelectCategory(door.id)}
               className={`cursor-pointer transition ${
-                activeDoor === door.id ? activeTextClass : navTextClass
+                activeSection === 'projects' ? navTextClass : navTextClass
               }`}
             >
               {door.navLabel}
@@ -117,7 +125,7 @@ export function Navbar({
             type="button"
             onClick={() => onNavigateSection('story')}
             className={`cursor-pointer transition ${
-              !activeDoor && activeSection === 'story' ? activeTextClass : navTextClass
+              activeSection === 'story' ? activeTextClass : navTextClass
             }`}
           >
             My story
@@ -164,12 +172,22 @@ export function Navbar({
           >
             Home
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              onNavigateSection('process');
+              setMobileOpen(false);
+            }}
+            className="block w-full text-left py-1"
+          >
+            Process
+          </button>
           {DOORS.map((door) => (
             <button
               key={door.id}
               type="button"
               onClick={() => {
-                onSelectDoor(door.id);
+                onSelectCategory(door.id);
                 setMobileOpen(false);
               }}
               className="block w-full text-left py-1"

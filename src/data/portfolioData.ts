@@ -258,6 +258,49 @@ export const DOORS: DoorCategory[] = [
   },
 ];
 
+export interface ProcessStep {
+  number: string;
+  title: string;
+  description: string;
+  highlight?: boolean;
+  tiltClass: string;
+}
+
+export const PROCESS_STEPS: ProcessStep[] = [
+  {
+    number: '01',
+    title: 'Research',
+    description:
+      'Analyzing user needs, core domain problems, and selecting the right Python, SQL, and AI architecture.',
+    highlight: true,
+    tiltClass: '-rotate-[2.5deg]',
+  },
+  {
+    number: '02',
+    title: 'Design',
+    description:
+      'Structuring clean MySQL schemas, crafting intuitive wireframes in Figma, and planning responsive flows.',
+    highlight: false,
+    tiltClass: 'rotate-[2deg]',
+  },
+  {
+    number: '03',
+    title: 'Develop',
+    description:
+      'Building reliable backend logic, OpenCV/API automations, and crisp HTML/CSS & React frontends.',
+    highlight: false,
+    tiltClass: '-rotate-[1.8deg]',
+  },
+  {
+    number: '04',
+    title: 'Deploy',
+    description:
+      'Testing edge cases, managing releases cleanly with Git & GitHub, and shipping polished production builds.',
+    highlight: true,
+    tiltClass: 'rotate-[2.2deg]',
+  },
+];
+
 export const STORY_TIMELINE: StoryEntry[] = [
   {
     id: 'kaizentrix',
