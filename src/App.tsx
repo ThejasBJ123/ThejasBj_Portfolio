@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUp } from 'lucide-react';
 import { DoorId } from './data/portfolioData';
 import { AmbientCanvas } from './components/AmbientCanvas';
@@ -12,6 +14,8 @@ import { StoryTimeline } from './components/StoryTimeline';
 import { FooterCTA } from './components/FooterCTA';
 import { HireModal } from './components/HireModal';
 import { AbilityCardModal } from './components/AbilityCardModal';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const [darkRoom, setDarkRoom] = useState(false);
@@ -28,21 +32,23 @@ export function App() {
     document.documentElement.classList.toggle('dark-room', darkRoom);
   }, [darkRoom]);
 
-  // Initialize Lenis smooth scroll
+  // Initialize Lenis smooth scroll synced 100% with GSAP ScrollTrigger ticker
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 0.95,
     });
     lenisRef.current = lenis;
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     const onScroll = () => {
       setShowScrollTop(window.scrollY > 360);
@@ -64,7 +70,7 @@ export function App() {
     window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       window.removeEventListener('scroll', onScroll);
       lenis.destroy();
       lenisRef.current = null;
@@ -73,7 +79,7 @@ export function App() {
 
   const scrollToTop = () => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.1 });
+      lenisRef.current.scrollTo(0, { duration: 1.2 });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -83,7 +89,7 @@ export function App() {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -40, duration: 1.15 });
+      lenisRef.current.scrollTo(target, { offset: -40, duration: 1.2 });
     } else {
       target.scrollIntoView({ behavior: 'smooth' });
     }
@@ -149,7 +155,7 @@ export function App() {
           type="button"
           onClick={scrollToTop}
           aria-label="Scroll to top"
-          className={`fixed bottom-6 right-5 sm:right-7 z-40 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition hover:scale-110 cursor-pointer ${
+          className={`fixed bottom-6 right-5 sm:right-7 z-40 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-all duration-300 hover:scale-110 cursor-pointer ${
             darkRoom
               ? 'bg-[#f2efea] text-[#171616]'
               : 'bg-[#171616] text-[#f2efea]'

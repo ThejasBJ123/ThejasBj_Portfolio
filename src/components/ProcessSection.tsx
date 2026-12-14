@@ -1,5 +1,10 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight } from 'lucide-react';
 import { PROCESS_STEPS } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ProcessSectionProps {
   darkRoom: boolean;
@@ -7,18 +12,69 @@ interface ProcessSectionProps {
 
 /**
  * 3D pinned process cards ("01 Research -> 02 Design -> 03 Develop -> 04 Deploy")
- * connected by a curved dashed path over subtle architectural grid lines.
+ * with smooth GSAP ScrollTrigger staggered entrance & curved dashed SVG path draw-in.
  */
 export function ProcessSection({ darkRoom }: ProcessSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const pathRef = useRef<SVGPathElement | null>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('.process-card-item');
+      gsap.from(cards, {
+        y: 42,
+        opacity: 0,
+        scale: 0.95,
+        duration: 0.85,
+        stagger: 0.14,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 76%',
+          once: true,
+        },
+      });
+
+      if (pathRef.current) {
+        const length = pathRef.current.getTotalLength();
+        gsap.set(pathRef.current, { strokeDasharray: `${length}`, strokeDashoffset: length });
+        gsap.to(pathRef.current, {
+          strokeDashoffset: 0,
+          duration: 1.5,
+          ease: 'power2.out',
+          onComplete: () => {
+            if (pathRef.current) {
+              pathRef.current.setAttribute('stroke-dasharray', '7 8');
+              pathRef.current.style.strokeDasharray = '7 8';
+            }
+          },
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 62%',
+            once: true,
+          },
+        });
+      }
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       id="process"
       className="relative z-10 py-24 sm:py-32 px-5 sm:px-10 overflow-hidden"
     >
       {/* Subtle architectural grid backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
           backgroundImage: darkRoom
             ? 'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)'
@@ -30,10 +86,9 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
       <div className="relative mx-auto max-w-6xl">
         {/* Top Row: Heading + First Pinned Card */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
-          {/* Intro Copy */}
           <div className="lg:col-span-6 space-y-4">
             <span
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-mono-tech uppercase tracking-[0.18em] ${
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-mono-tech uppercase tracking-[0.18em] transition-colors duration-500 ${
                 darkRoom
                   ? 'border-white/15 bg-white/5 text-[#f2efea]/80'
                   : 'border-black/12 bg-black/[0.04] text-[#6c6863]'
@@ -56,9 +111,8 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
             </p>
           </div>
 
-          {/* Staggered 3D Pinned Cards with Curved Dashed Path */}
           <div className="lg:col-span-6 relative">
-            <div className="relative pt-2 lg:pl-10">
+            <div className="relative pt-2 lg:pl-10 process-card-item">
               <PinnedCard step={PROCESS_STEPS[0]} darkRoom={darkRoom} />
             </div>
           </div>
@@ -66,7 +120,6 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
 
         {/* Lower Staggered Flow (02 -> 03 -> 04) */}
         <div className="relative mt-10 lg:mt-6">
-          {/* Curved SVG dashed path behind cards on desktop */}
           <svg
             aria-hidden="true"
             viewBox="0 0 1100 520"
@@ -74,6 +127,7 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
             className="pointer-events-none hidden lg:block absolute inset-0 w-full h-full z-0"
           >
             <path
+              ref={pathRef}
               d="M 830 -20 C 660 60, 420 55, 250 155 C 120 230, 560 190, 790 285 C 960 355, 620 420, 390 435"
               stroke={darkRoom ? 'rgba(242,239,234,0.28)' : 'rgba(23,22,22,0.28)'}
               strokeWidth="2"
@@ -83,18 +137,15 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
           </svg>
 
           <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Step 02: Design */}
-            <div className="lg:col-span-5 lg:pt-4">
+            <div className="lg:col-span-5 lg:pt-4 process-card-item">
               <PinnedCard step={PROCESS_STEPS[1]} darkRoom={darkRoom} />
             </div>
 
-            {/* Step 03: Develop */}
-            <div className="lg:col-span-7 lg:pl-24 lg:pt-20">
+            <div className="lg:col-span-7 lg:pl-24 lg:pt-20 process-card-item">
               <PinnedCard step={PROCESS_STEPS[2]} darkRoom={darkRoom} />
             </div>
 
-            {/* Step 04: Deploy + Handwritten Note */}
-            <div className="md:col-span-2 lg:col-span-8 lg:col-start-3 lg:pt-4 flex flex-col sm:flex-row items-center gap-6 sm:gap-10">
+            <div className="md:col-span-2 lg:col-span-8 lg:col-start-3 lg:pt-4 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 process-card-item">
               <div className="w-full max-w-[330px]">
                 <PinnedCard step={PROCESS_STEPS[3]} darkRoom={darkRoom} />
               </div>
@@ -141,9 +192,8 @@ function PinnedCard({
 
   return (
     <div
-      className={`group relative w-full max-w-[330px] mx-auto rounded-[24px] border p-4 pt-9 transition-all duration-500 ease-out hover:rotate-0 hover:-translate-y-2 ${step.tiltClass} ${outerClasses}`}
+      className={`group relative w-full max-w-[330px] mx-auto rounded-[24px] border p-4 pt-9 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0 hover:-translate-y-2 ${step.tiltClass} ${outerClasses}`}
     >
-      {/* Top Metal Pinhole / Rivet */}
       <span
         aria-hidden="true"
         className={`absolute top-3.5 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full border shadow-inner ${
@@ -155,8 +205,7 @@ function PinnedCard({
         }`}
       />
 
-      {/* Inner Layered Panel */}
-      <div className={`rounded-[16px] border p-5 transition-transform duration-300 ${innerClasses}`}>
+      <div className={`rounded-[16px] border p-5 transition-colors duration-300 ${innerClasses}`}>
         <span
           className={`font-display text-xl italic font-bold ${
             isAccent ? 'text-white/90' : 'text-[var(--text-muted)]'

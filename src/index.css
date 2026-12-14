@@ -35,7 +35,7 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-primary);
-  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s ease;
+  transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1), color 0.45s ease;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -61,7 +61,7 @@ body {
       transparent 1px,
       transparent 3px
     );
-  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Spiral flip-notebook 3D card */
@@ -75,6 +75,38 @@ body {
   box-shadow:
     0 14px 28px -10px rgba(0, 0, 0, 0.22),
     0 4px 10px -4px rgba(0, 0, 0, 0.12);
+}
+
+/* 3D Hanging Lanyard Card Flip */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+@keyframes badgeFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(0.8deg);
+  }
+}
+
+.animate-badge-float {
+  animation: badgeFloat 5.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 /* Pull-cord gentle swing */
@@ -114,12 +146,30 @@ body {
 }
 
 .animate-sheet-in {
-  animation: flipSheetIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: flipSheetIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth modal / card entrance */
+@keyframes smoothPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-smooth-pop {
+  animation: smoothPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet-in,
+  .animate-badge-float,
+  .animate-smooth-pop,
   .cord-sway {
     transition: none !important;
     animation: none !important;

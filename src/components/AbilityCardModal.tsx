@@ -19,7 +19,7 @@ export function AbilityCardModal({ open, onClose, onOpenHire }: AbilityCardModal
       aria-label="Thejas B. J. Ability Card"
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#f7f4f0] text-[#171616] p-6 sm:p-8 shadow-2xl border border-black/10"
+        className="animate-smooth-pop relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#f7f4f0] text-[#171616] p-6 sm:p-8 shadow-2xl border border-black/10"
         onClick={(e) => e.stopPropagation()}
       >
         <button

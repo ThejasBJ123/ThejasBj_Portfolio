@@ -1,5 +1,10 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { DOORS, DoorId, ProjectCard } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export type ProjectFilter = 'all' | DoorId;
 
@@ -13,12 +18,10 @@ interface ProjectShowcaseProps {
 function DeviceMockup({ project }: { project: ProjectCard }) {
   return (
     <div className="relative flex items-center justify-center py-2">
-      {/* Monitor Bezel */}
-      <div className="w-full max-w-[460px] rounded-[20px] bg-[#1d1d1f] p-2.5 shadow-[0_28px_60px_rgba(0,0,0,0.28)] ring-1 ring-white/15 transform transition-transform duration-500 hover:-rotate-1 hover:scale-[1.015]">
+      <div className="w-full max-w-[460px] rounded-[20px] bg-[#1d1d1f] p-2.5 shadow-[0_28px_60px_rgba(0,0,0,0.28)] ring-1 ring-white/15 transform transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-rotate-1 hover:scale-[1.015]">
         <div
           className={`relative overflow-hidden rounded-[14px] bg-gradient-to-br ${project.accentGradient} p-5 text-white min-h-[250px] flex flex-col justify-between`}
         >
-          {/* Simulated Top Browser Bar */}
           <div className="flex items-center justify-between border-b border-white/15 pb-3">
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
@@ -40,7 +43,6 @@ function DeviceMockup({ project }: { project: ProjectCard }) {
             </span>
           </div>
 
-          {/* Screen Body */}
           <div className="my-4 space-y-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-medium text-white/90">
               <CheckCircle2 className="h-3 w-3 text-emerald-300" />
@@ -51,7 +53,6 @@ function DeviceMockup({ project }: { project: ProjectCard }) {
               {project.title}
             </h4>
 
-            {/* Interactive feature tiles inside screen */}
             {project.mockupVariant === 'agri' && (
               <div className="grid grid-cols-2 gap-2 text-[11px]">
                 <div className="rounded-lg bg-white/10 p-2.5 backdrop-blur-sm">
@@ -99,7 +100,6 @@ function DeviceMockup({ project }: { project: ProjectCard }) {
             )}
           </div>
 
-          {/* Screen Footer */}
           <div className="flex items-center justify-between text-[10px] text-white/65 border-t border-white/10 pt-2.5">
             <span>{project.tags.slice(0, 3).join(' · ')}</span>
             <span>Thejas BJ</span>
@@ -107,7 +107,6 @@ function DeviceMockup({ project }: { project: ProjectCard }) {
         </div>
       </div>
 
-      {/* Subtle Monitor Stand Neck */}
       <div
         aria-hidden="true"
         className="hidden sm:block absolute -bottom-3 left-1/2 -translate-x-1/2 h-5 w-20 rounded-b-lg bg-gradient-to-b from-[#c9c5be] to-[#9c978f] -z-10"
@@ -122,6 +121,8 @@ export function ProjectShowcase({
   onSelectCategory,
   onOpenHire,
 }: ProjectShowcaseProps) {
+  const containerRef = useRef<HTMLElement | null>(null);
+
   const activeGroup =
     selectedCategory === 'all' ? null : DOORS.find((d) => d.id === selectedCategory) ?? null;
 
@@ -130,9 +131,36 @@ export function ProjectShowcase({
       ? DOORS.flatMap((d) => d.projects)
       : activeGroup?.projects ?? [];
 
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('.project-card-animate');
+      gsap.fromTo(
+        cards,
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.1,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+      );
+    }, container);
+
+    return () => ctx.revert();
+  }, [selectedCategory]);
+
   return (
-    <section id="projects" className="relative z-10 py-20 sm:py-28 px-4 sm:px-8 max-w-6xl mx-auto">
-      {/* Header + Category Pills */}
+    <section
+      ref={containerRef}
+      id="projects"
+      className="relative z-10 py-20 sm:py-28 px-4 sm:px-8 max-w-6xl mx-auto"
+    >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div>
           <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
@@ -152,7 +180,7 @@ export function ProjectShowcase({
           <button
             type="button"
             onClick={() => onSelectCategory('all')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-300 cursor-pointer ${
               selectedCategory === 'all'
                 ? darkRoom
                   ? 'bg-[#f2efea] text-[#171616]'
@@ -172,7 +200,7 @@ export function ProjectShowcase({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectCategory(item.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-300 cursor-pointer ${
                   active
                     ? darkRoom
                       ? 'bg-[#f2efea] text-[#171616]'
@@ -189,19 +217,17 @@ export function ProjectShowcase({
         </div>
       </div>
 
-      {/* Numbered Case-Study Cards */}
       <div className="space-y-8">
         {visibleProjects.map((project, index) => (
           <article
             key={project.id}
-            className={`relative rounded-[28px] border p-6 sm:p-10 transition-colors duration-500 shadow-[0_24px_60px_rgba(0,0,0,0.08)] ${
+            className={`project-card-animate relative rounded-[28px] border p-6 sm:p-10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 shadow-[0_24px_60px_rgba(0,0,0,0.08)] ${
               darkRoom
                 ? 'bg-[#22201f] border-white/12 text-[#f2efea]'
                 : 'bg-[#f6f4f0] border-black/10 text-[#171616]'
             }`}
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Text Column */}
               <div className="lg:col-span-6 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <p className="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
@@ -227,7 +253,7 @@ export function ProjectShowcase({
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-300 ${
                         darkRoom
                           ? 'border-white/15 bg-white/5 text-[#f2efea]'
                           : 'border-black/14 bg-white/75 text-[#171616]'
@@ -247,7 +273,7 @@ export function ProjectShowcase({
                   <button
                     type="button"
                     onClick={onOpenHire}
-                    className="inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4 hover:opacity-75 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4 hover:opacity-75 transition cursor-pointer"
                   >
                     <span>Discuss this project</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -255,7 +281,6 @@ export function ProjectShowcase({
                 </div>
               </div>
 
-              {/* Right Mockup Column */}
               <div className="lg:col-span-6">
                 <DeviceMockup project={project} />
               </div>
