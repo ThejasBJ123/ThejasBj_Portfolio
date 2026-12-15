@@ -17,6 +17,7 @@ export function HeroSection({
 }: HeroSectionProps) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [portraitAvailable, setPortraitAvailable] = useState(true);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -35,9 +36,9 @@ export function HeroSection({
       id="home"
       className="relative z-10 min-h-screen flex flex-col justify-between pt-20 pb-6 px-5 sm:px-10 max-w-7xl mx-auto"
     >
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center py-8">
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center lg:items-end pt-8 pb-0">
         {/* Left Column: Intro + Spiral Flip-Notebook + CTAs */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-6 lg:pb-12 self-center">
           {/* Status Dot */}
           <div className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-[var(--text-muted)]">
             <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -135,14 +136,24 @@ export function HeroSection({
           </div>
         </div>
 
-        {/* Right Column: Editorial Portrait / Studio Card + "My ability card" */}
-        <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center relative">
-          <div className="relative w-full max-w-[380px] aspect-[4/4.6] flex items-end justify-center">
+        {/* Right Column: Cutout Portrait + 3D Parallax + "My ability card" */}
+        <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-end relative">
+          <div
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const nx = (e.clientX - rect.left) / rect.width - 0.5;
+              const ny = (e.clientY - rect.top) / rect.height - 0.5;
+              setTilt({ rx: -ny * 8, ry: nx * 10 });
+            }}
+            onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+            className="relative w-full max-w-[430px] aspect-[4/4.3] flex items-end justify-center"
+            style={{ perspective: '1000px' }}
+          >
             {/* Soft halo behind portrait */}
             <div
               aria-hidden="true"
-              className={`absolute inset-6 rounded-full blur-3xl transition-colors duration-700 ${
-                darkRoom ? 'bg-[#6e7f68]/20' : 'bg-[#9a4d28]/12'
+              className={`absolute inset-8 rounded-full blur-3xl transition-colors duration-700 ${
+                darkRoom ? 'bg-[#6e7f68]/25' : 'bg-[#9a4d28]/14'
               }`}
             />
 
@@ -150,8 +161,15 @@ export function HeroSection({
               <img
                 src="/portrait.png"
                 alt={PROFILE.fullName}
+                fetchPriority="high"
+                onClick={onOpenAbilityCard}
                 onError={() => setPortraitAvailable(false)}
-                className="relative z-10 h-full w-full object-contain object-bottom grayscale contrast-110 drop-shadow-[0_24px_40px_rgba(0,0,0,0.22)]"
+                style={{
+                  transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                }}
+                className={`relative z-10 h-full w-full object-contain object-bottom cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] drop-shadow-[0_24px_40px_rgba(0,0,0,0.24)] ${
+                  darkRoom ? 'grayscale-0 contrast-100 brightness-100' : 'grayscale contrast-105'
+                }`}
               />
             ) : (
               /* High-craft monochrome architectural portrait placeholder when no portrait.png is supplied yet */
