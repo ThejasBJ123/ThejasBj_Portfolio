@@ -1,4 +1,26 @@
 export type DoorId = 'fullstack' | 'automation' | 'uiux' | 'creative';
+export type PageRoute = 'home' | DoorId | 'story';
+
+export const ROUTE_PATHS: Record<PageRoute, string> = {
+  home: '/',
+  fullstack: '/full-stack-ai',
+  automation: '/automation',
+  uiux: '/ui-ux-design',
+  creative: '/creative-studio',
+  story: '/my-story',
+};
+
+export interface RecentProjectRef {
+  projectId: string;
+  categoryId: DoorId;
+  categoryLabel: string;
+}
+
+export const RECENT_PROJECT_REFS: RecentProjectRef[] = [
+  { projectId: 'agri-genius', categoryId: 'fullstack', categoryLabel: 'Full Stack & AI' },
+  { projectId: 'google-review-automation', categoryId: 'automation', categoryLabel: 'Automation' },
+  { projectId: 'kaizentrix-work', categoryId: 'fullstack', categoryLabel: 'Full Stack & AI' },
+];
 
 export interface ProjectCard {
   id: string;

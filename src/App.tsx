@@ -1,26 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import { ArrowUp } from 'lucide-react';
-import { DoorId } from './data/portfolioData';
+import { DoorId, PageRoute, ROUTE_PATHS } from './data/portfolioData';
 import { AmbientCanvas } from './components/AmbientCanvas';
 import { Navbar } from './components/Navbar';
 import { PullCord } from './components/PullCord';
 import { HeroSection } from './components/HeroSection';
 import { ProcessSection } from './components/ProcessSection';
-import { ProjectFilter, ProjectShowcase } from './components/ProjectShowcase';
-import { StoryTimeline } from './components/StoryTimeline';
+import { RecentProjectsSection } from './components/RecentProjectsSection';
+import { ProjectShowcase } from './components/ProjectShowcase';
+import { StoryPage } from './components/StoryPage';
 import { FooterCTA } from './components/FooterCTA';
 import { HireModal } from './components/HireModal';
 import { AbilityCardModal } from './components/AbilityCardModal';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function routeFromPathname(pathname: string): PageRoute {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const match = (Object.entries(ROUTE_PATHS) as [PageRoute, string][]).find(
+    ([, path]) => path === clean,
+  );
+  return match ? match[0] : 'home';
+}
+
 export function App() {
   const [darkRoom, setDarkRoom] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<ProjectFilter>('all');
-  const [activeSection, setActiveSection] = useState('home');
+  const [currentRoute, setCurrentRoute] = useState<PageRoute>(() =>
+    routeFromPathname(window.location.pathname),
+  );
+  const [activeHomeSection, setActiveHomeSection] = useState('home');
   const [hireOpen, setHireOpen] = useState(false);
   const [abilityOpen, setAbilityOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -32,13 +43,14 @@ export function App() {
     document.documentElement.classList.toggle('dark-room', darkRoom);
   }, [darkRoom]);
 
-  // Initialize Lenis smooth scroll synced 100% with GSAP ScrollTrigger ticker
+  // Initialize Lenis synced 1:1 with GSAP ticker + ScrollTrigger
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.25,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
     });
     lenisRef.current = lenis;
 
@@ -53,39 +65,52 @@ export function App() {
     const onScroll = () => {
       setShowScrollTop(window.scrollY > 360);
       const midY = window.innerHeight * 0.45;
-      const storyEl = document.getElementById('story');
       const projectsEl = document.getElementById('projects');
       const processEl = document.getElementById('process');
 
-      if (storyEl && storyEl.getBoundingClientRect().top < midY) {
-        setActiveSection('story');
-      } else if (projectsEl && projectsEl.getBoundingClientRect().top < midY) {
-        setActiveSection('projects');
+      if (projectsEl && projectsEl.getBoundingClientRect().top < midY) {
+        setActiveHomeSection('projects');
       } else if (processEl && processEl.getBoundingClientRect().top < midY) {
-        setActiveSection('process');
+        setActiveHomeSection('process');
       } else {
-        setActiveSection('home');
+        setActiveHomeSection('home');
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
 
+    const onPopState = () => {
+      setCurrentRoute(routeFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+
     return () => {
       gsap.ticker.remove(tick);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('popstate', onPopState);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
 
-  const scrollToTop = () => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.2 });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
+  // Refresh ScrollTrigger when switching pages so scroll positions recalibrate smoothly
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 120);
+    return () => window.clearTimeout(id);
+  }, [currentRoute]);
 
-  const scrollToElement = (id: string) => {
+  const scrollToTop = useCallback((instant = false) => {
+    if (lenisRef.current && !instant) {
+      lenisRef.current.scrollTo(0, { duration: 1.1 });
+    } else if (lenisRef.current && instant) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo({ top: 0, behavior: instant ? 'auto' : 'smooth' });
+    }
+  }, []);
+
+  const scrollToElement = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
@@ -93,12 +118,40 @@ export function App() {
     } else {
       target.scrollIntoView({ behavior: 'smooth' });
     }
-  };
+  }, []);
 
-  const handleSelectCategory = (doorId: DoorId) => {
-    setSelectedCategory(doorId);
-    window.setTimeout(() => scrollToElement('projects'), 40);
-  };
+  const navigateToRoute = useCallback(
+    (route: PageRoute, scrollTargetId?: string) => {
+      const targetPath = ROUTE_PATHS[route];
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
+      }
+
+      if (route === currentRoute) {
+        if (scrollTargetId) {
+          scrollToElement(scrollTargetId);
+        } else {
+          scrollToTop(false);
+        }
+        return;
+      }
+
+      setCurrentRoute(route);
+      scrollToTop(true);
+
+      if (scrollTargetId) {
+        window.setTimeout(() => {
+          scrollToElement(scrollTargetId);
+        }, 90);
+      }
+    },
+    [currentRoute, scrollToElement, scrollToTop],
+  );
+
+  const handleOpenCategory = useCallback(
+    (doorId: DoorId) => navigateToRoute(doorId),
+    [navigateToRoute],
+  );
 
   return (
     <div className="plaster-bg min-h-screen text-[var(--text-primary)] relative selection:bg-[#5d6e58] selection:text-white">
@@ -107,45 +160,61 @@ export function App() {
 
       {/* Top Navigation */}
       <Navbar
-        activeSection={activeSection}
+        currentRoute={currentRoute}
+        activeHomeSection={activeHomeSection}
         darkRoom={darkRoom}
-        onNavigateHome={scrollToTop}
-        onSelectCategory={handleSelectCategory}
-        onNavigateSection={scrollToElement}
+        onNavigateRoute={navigateToRoute}
         onOpenHire={() => setHireOpen(true)}
       />
 
       {/* Interactive Hanging Pull-Cord */}
       <PullCord darkRoom={darkRoom} onToggle={() => setDarkRoom((v) => !v)} />
 
-      {/* Main Content */}
+      {/* Main Content with Smooth Page Transition */}
       <main>
-        <HeroSection
-          darkRoom={darkRoom}
-          onOpenHire={() => setHireOpen(true)}
-          onSeeWork={() => scrollToElement('projects')}
-          onOpenAbilityCard={() => setAbilityOpen(true)}
-        />
+        <div key={currentRoute} className="animate-page-enter">
+          {currentRoute === 'home' && (
+            <>
+              <HeroSection
+                darkRoom={darkRoom}
+                onOpenHire={() => setHireOpen(true)}
+                onSeeWork={() => scrollToElement('projects')}
+                onOpenAbilityCard={() => setAbilityOpen(true)}
+              />
 
-        <ProcessSection darkRoom={darkRoom} />
+              <ProcessSection darkRoom={darkRoom} />
 
-        <ProjectShowcase
-          selectedCategory={selectedCategory}
-          darkRoom={darkRoom}
-          onSelectCategory={setSelectedCategory}
-          onOpenHire={() => setHireOpen(true)}
-        />
+              <RecentProjectsSection
+                darkRoom={darkRoom}
+                onOpenCategoryPage={handleOpenCategory}
+                onOpenHire={() => setHireOpen(true)}
+              />
+            </>
+          )}
 
-        <StoryTimeline darkRoom={darkRoom} />
+          {currentRoute === 'story' && (
+            <StoryPage darkRoom={darkRoom} onBackHome={() => navigateToRoute('home')} />
+          )}
+
+          {currentRoute !== 'home' && currentRoute !== 'story' && (
+            <ProjectShowcase
+              categoryId={currentRoute}
+              darkRoom={darkRoom}
+              onBackHome={() => navigateToRoute('home')}
+              onSelectCategory={handleOpenCategory}
+              onOpenHire={() => setHireOpen(true)}
+            />
+          )}
+        </div>
 
         <FooterCTA
           onOpenHire={() => setHireOpen(true)}
-          onSeeWork={() => scrollToElement('projects')}
-          onSelectDoor={handleSelectCategory}
-          onNavigateHome={scrollToTop}
-          onNavigateStory={() => scrollToElement('story')}
+          onSeeWork={() => navigateToRoute('home', 'projects')}
+          onSelectDoor={handleOpenCategory}
+          onNavigateHome={() => navigateToRoute('home')}
+          onNavigateStory={() => navigateToRoute('story')}
           onOpenAbilityCard={() => setAbilityOpen(true)}
-          onBackToTop={scrollToTop}
+          onBackToTop={() => scrollToTop(false)}
         />
       </main>
 
@@ -153,9 +222,9 @@ export function App() {
       {showScrollTop && (
         <button
           type="button"
-          onClick={scrollToTop}
+          onClick={() => scrollToTop(false)}
           aria-label="Scroll to top"
-          className={`fixed bottom-6 right-5 sm:right-7 z-40 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-all duration-300 hover:scale-110 cursor-pointer ${
+          className={`fixed bottom-6 right-5 sm:right-7 z-40 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-transform duration-300 hover:scale-110 cursor-pointer ${
             darkRoom
               ? 'bg-[#f2efea] text-[#171616]'
               : 'bg-[#171616] text-[#f2efea]'

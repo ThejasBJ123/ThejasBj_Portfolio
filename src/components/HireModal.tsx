@@ -105,7 +105,7 @@ export function HireModal({ open, onClose }: HireModalProps) {
       aria-label="Hire Thejas B. J."
     >
       <div
-        className="animate-smooth-pop relative w-full max-w-[490px] rounded-[28px] bg-[#f4f1ec] text-[#171616] p-6 sm:p-8 shadow-2xl border border-black/10"
+        className="animate-modal-in relative w-full max-w-[490px] rounded-[28px] bg-[#f4f1ec] text-[#171616] p-6 sm:p-8 shadow-2xl border border-black/10"
         onClick={(e) => e.stopPropagation()}
       >
         <button

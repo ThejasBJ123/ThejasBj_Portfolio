@@ -12,55 +12,31 @@ interface ProcessSectionProps {
 
 /**
  * 3D pinned process cards ("01 Research -> 02 Design -> 03 Develop -> 04 Deploy")
- * with smooth GSAP ScrollTrigger staggered entrance & curved dashed SVG path draw-in.
+ * connected by a curved dashed path over subtle architectural grid lines.
  */
 export function ProcessSection({ darkRoom }: ProcessSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const pathRef = useRef<SVGPathElement | null>(null);
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = sectionRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>('.process-card-item');
-      gsap.from(cards, {
-        y: 42,
+      gsap.from('.process-card-item', {
+        y: 40,
         opacity: 0,
-        scale: 0.95,
-        duration: 0.85,
+        scale: 0.96,
+        duration: 0.8,
         stagger: 0.14,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: section,
+          trigger: el,
           start: 'top 76%',
           once: true,
         },
       });
-
-      if (pathRef.current) {
-        const length = pathRef.current.getTotalLength();
-        gsap.set(pathRef.current, { strokeDasharray: `${length}`, strokeDashoffset: length });
-        gsap.to(pathRef.current, {
-          strokeDashoffset: 0,
-          duration: 1.5,
-          ease: 'power2.out',
-          onComplete: () => {
-            if (pathRef.current) {
-              pathRef.current.setAttribute('stroke-dasharray', '7 8');
-              pathRef.current.style.strokeDasharray = '7 8';
-            }
-          },
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 62%',
-            once: true,
-          },
-        });
-      }
-    }, section);
+    }, el);
 
     return () => ctx.revert();
   }, []);
@@ -74,7 +50,7 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
       {/* Subtle architectural grid backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: darkRoom
             ? 'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)'
@@ -88,7 +64,7 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
           <div className="lg:col-span-6 space-y-4">
             <span
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-mono-tech uppercase tracking-[0.18em] transition-colors duration-500 ${
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-mono-tech uppercase tracking-[0.18em] transition-colors ${
                 darkRoom
                   ? 'border-white/15 bg-white/5 text-[#f2efea]/80'
                   : 'border-black/12 bg-black/[0.04] text-[#6c6863]'
@@ -127,7 +103,6 @@ export function ProcessSection({ darkRoom }: ProcessSectionProps) {
             className="pointer-events-none hidden lg:block absolute inset-0 w-full h-full z-0"
           >
             <path
-              ref={pathRef}
               d="M 830 -20 C 660 60, 420 55, 250 155 C 120 230, 560 190, 790 285 C 960 355, 620 420, 390 435"
               stroke={darkRoom ? 'rgba(242,239,234,0.28)' : 'rgba(23,22,22,0.28)'}
               strokeWidth="2"
@@ -205,7 +180,7 @@ function PinnedCard({
         }`}
       />
 
-      <div className={`rounded-[16px] border p-5 transition-colors duration-300 ${innerClasses}`}>
+      <div className={`rounded-[16px] border p-5 transition-transform duration-300 ${innerClasses}`}>
         <span
           className={`font-display text-xl italic font-bold ${
             isAccent ? 'text-white/90' : 'text-[var(--text-muted)]'

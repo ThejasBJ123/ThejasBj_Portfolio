@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { DOORS, DoorId, PROFILE } from '../data/portfolioData';
+import { DOORS, DoorId, PageRoute, PROFILE } from '../data/portfolioData';
 
 interface NavbarProps {
-  activeSection: string;
+  currentRoute: PageRoute;
+  activeHomeSection: string;
   darkRoom: boolean;
-  onNavigateHome: () => void;
-  onSelectCategory: (doorId: DoorId) => void;
-  onNavigateSection: (sectionId: string) => void;
+  onNavigateRoute: (route: PageRoute, scrollTargetId?: string) => void;
   onOpenHire: () => void;
 }
 
@@ -33,11 +32,10 @@ function formatBengaluruClock(date: Date) {
 }
 
 export function Navbar({
-  activeSection,
+  currentRoute,
+  activeHomeSection,
   darkRoom,
-  onNavigateHome,
-  onSelectCategory,
-  onNavigateSection,
+  onNavigateRoute,
   onOpenHire,
 }: NavbarProps) {
   const [now, setNow] = useState(() => new Date());
@@ -51,12 +49,17 @@ export function Navbar({
   const { timePart, datePart } = formatBengaluruClock(now);
 
   const navTextClass = darkRoom
-    ? 'text-[#f2efea]/80 hover:text-[#f2efea]'
-    : 'text-[#171616]/75 hover:text-[#171616]';
+    ? 'text-[#f2efea]/75 hover:text-[#f2efea]'
+    : 'text-[#171616]/70 hover:text-[#171616]';
 
   const activeTextClass = darkRoom
     ? 'text-[#f2efea] underline decoration-1 underline-offset-4'
     : 'text-[#171616] underline decoration-1 underline-offset-4';
+
+  const handleLinkClick = (route: PageRoute, scrollTargetId?: string) => {
+    setMobileOpen(false);
+    onNavigateRoute(route, scrollTargetId);
+  };
 
   return (
     <header
@@ -79,7 +82,7 @@ export function Navbar({
           </button>
           <button
             type="button"
-            onClick={onNavigateHome}
+            onClick={() => handleLinkClick('home')}
             className="font-display text-sm font-semibold tracking-tight"
           >
             {PROFILE.brandMark}
@@ -90,9 +93,11 @@ export function Navbar({
         <nav className="hidden lg:flex items-center gap-6 text-[13px] font-medium mx-auto">
           <button
             type="button"
-            onClick={onNavigateHome}
-            className={`cursor-pointer transition ${
-              activeSection === 'home' ? activeTextClass : navTextClass
+            onClick={() => handleLinkClick('home')}
+            className={`cursor-pointer transition-colors duration-200 ${
+              currentRoute === 'home' && activeHomeSection !== 'process'
+                ? activeTextClass
+                : navTextClass
             }`}
           >
             Home
@@ -100,9 +105,11 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={() => onNavigateSection('process')}
-            className={`cursor-pointer transition ${
-              activeSection === 'process' ? activeTextClass : navTextClass
+            onClick={() => handleLinkClick('home', 'process')}
+            className={`cursor-pointer transition-colors duration-200 ${
+              currentRoute === 'home' && activeHomeSection === 'process'
+                ? activeTextClass
+                : navTextClass
             }`}
           >
             Process
@@ -112,9 +119,9 @@ export function Navbar({
             <button
               key={door.id}
               type="button"
-              onClick={() => onSelectCategory(door.id)}
-              className={`cursor-pointer transition ${
-                activeSection === 'projects' ? navTextClass : navTextClass
+              onClick={() => handleLinkClick(door.id as DoorId)}
+              className={`cursor-pointer transition-colors duration-200 ${
+                currentRoute === door.id ? activeTextClass : navTextClass
               }`}
             >
               {door.navLabel}
@@ -123,9 +130,9 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={() => onNavigateSection('story')}
-            className={`cursor-pointer transition ${
-              activeSection === 'story' ? activeTextClass : navTextClass
+            onClick={() => handleLinkClick('story')}
+            className={`cursor-pointer transition-colors duration-200 ${
+              currentRoute === 'story' ? activeTextClass : navTextClass
             }`}
           >
             My story
@@ -134,15 +141,15 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenHire}
-            className={`cursor-pointer transition ${navTextClass}`}
+            className={`cursor-pointer transition-colors duration-200 ${navTextClass}`}
           >
             Contact
           </button>
         </nav>
 
-        {/* Local Time Pill (right-aligned, leaves breathing room for pull-cord) */}
+        {/* Local Time Pill */}
         <div
-          className={`mr-10 sm:mr-14 flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] sm:text-xs transition ${
+          className={`mr-10 sm:mr-14 flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] sm:text-xs transition-colors duration-500 ${
             darkRoom
               ? 'border-white/15 bg-white/5 text-[#f2efea]/80'
               : 'border-black/12 bg-black/[0.03] text-[#171616]/75'
@@ -164,20 +171,14 @@ export function Navbar({
         >
           <button
             type="button"
-            onClick={() => {
-              onNavigateHome();
-              setMobileOpen(false);
-            }}
+            onClick={() => handleLinkClick('home')}
             className="block w-full text-left py-1"
           >
             Home
           </button>
           <button
             type="button"
-            onClick={() => {
-              onNavigateSection('process');
-              setMobileOpen(false);
-            }}
+            onClick={() => handleLinkClick('home', 'process')}
             className="block w-full text-left py-1"
           >
             Process
@@ -186,10 +187,7 @@ export function Navbar({
             <button
               key={door.id}
               type="button"
-              onClick={() => {
-                onSelectCategory(door.id);
-                setMobileOpen(false);
-              }}
+              onClick={() => handleLinkClick(door.id as DoorId)}
               className="block w-full text-left py-1"
             >
               {door.navLabel}
@@ -197,10 +195,7 @@ export function Navbar({
           ))}
           <button
             type="button"
-            onClick={() => {
-              onNavigateSection('story');
-              setMobileOpen(false);
-            }}
+            onClick={() => handleLinkClick('story')}
             className="block w-full text-left py-1"
           >
             My story
@@ -208,8 +203,8 @@ export function Navbar({
           <button
             type="button"
             onClick={() => {
-              onOpenHire();
               setMobileOpen(false);
+              onOpenHire();
             }}
             className="block w-full text-left py-1"
           >
