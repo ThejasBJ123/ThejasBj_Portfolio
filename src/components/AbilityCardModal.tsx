@@ -1,4 +1,4 @@
-import { Award, GraduationCap, Mail, Phone, X } from 'lucide-react';
+import { Award, ExternalLink, GraduationCap, Mail, Phone, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 interface AbilityCardModalProps {
@@ -53,19 +53,23 @@ export function AbilityCardModal({ open, onClose, onOpenHire }: AbilityCardModal
               <GraduationCap className="h-4 w-4" />
               <span>Education</span>
             </div>
-            <p className="mt-1.5 text-sm font-semibold">{PROFILE.education.degree}</p>
-            <p className="text-xs text-[#6c6863] mt-0.5">
-              {PROFILE.education.college} · {PROFILE.education.year}
-            </p>
-            <p className="mt-2 inline-block rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-              CGPA: {PROFILE.education.cgpa}
-            </p>
+            <div className="mt-2 space-y-2">
+              {PROFILE.educationHistory.map((edu) => (
+                <div key={edu.level} className="text-xs border-b last:border-b-0 border-black/6 pb-1.5 last:pb-0">
+                  <p className="font-semibold text-[#171616]">{edu.level}</p>
+                  <p className="text-[#6c6863]">
+                    {edu.institution} · {edu.year} ·{' '}
+                    <span className="font-semibold text-emerald-800">{edu.score}</span>
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="rounded-2xl bg-white p-4 border border-black/8">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#9a4d28]">
               <Award className="h-4 w-4" />
-              <span>Certifications</span>
+              <span>Certifications &amp; Achievements</span>
             </div>
             <ul className="mt-2 space-y-1.5 text-xs text-[#2d2b29]">
               {PROFILE.certifications.map((cert) => (
@@ -114,6 +118,24 @@ export function AbilityCardModal({ open, onClose, onOpenHire }: AbilityCardModal
             >
               <Phone className="h-3.5 w-3.5" />
               <span>{PROFILE.phone}</span>
+            </a>
+            <a
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#171616]"
+            >
+              <span>LinkedIn</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 hover:text-[#171616]"
+            >
+              <span>GitHub</span>
+              <ExternalLink className="h-3 w-3" />
             </a>
           </div>
 

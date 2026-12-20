@@ -204,13 +204,13 @@ export function HeroSection({
                     {PROFILE.fullName}
                   </p>
                   <p className="mt-1 text-xs text-[var(--text-muted)] max-w-[240px]">
-                    Python · Full Stack · AI · Automation · UI/UX &amp; Creative Design
+                    Python · Django · REST APIs · UI/UX &amp; Creative Design
                   </p>
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] border-t border-[var(--border-subtle)] pt-3">
-                  <span>KSCST &amp; IISc ART-Park</span>
-                  <span>UiPath Certified</span>
+                  <span>KSCST SPP 2025–26</span>
+                  <span>Catalyst Digi Intern</span>
                 </div>
               </div>
             )}

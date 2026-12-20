@@ -12,3 +12,6 @@ Thumbs.db
 
 # Screen recordings (exceed GitHub 100 MB limit)
 Recording *.mp4
+
+# Local resume drafts
+*.docx

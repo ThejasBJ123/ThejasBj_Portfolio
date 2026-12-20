@@ -21,10 +21,10 @@ export function DeviceMockup({ project }: { project: ProjectCard }) {
                 ? 'agri-genius.ai'
                 : project.mockupVariant === 'reviews'
                   ? 'review-automation.py'
-                  : project.mockupVariant === 'kaizentrix'
-                    ? 'kaizentrix / python-stack'
-                    : project.mockupVariant === 'uipath'
-                      ? 'uipath · mysql'
+                  : project.mockupVariant === 'catalyst'
+                    ? 'catalyst-digi / django'
+                    : project.mockupVariant === 'vrishanksoft'
+                      ? 'vrishanksoft · php-mysql'
                       : project.mockupVariant === 'figma'
                         ? 'figma.com / prototypes'
                         : 'premiere · illustrator'}
@@ -50,7 +50,7 @@ export function DeviceMockup({ project }: { project: ProjectCard }) {
                 </div>
                 <div className="rounded-lg bg-white/10 p-2.5 backdrop-blur-sm">
                   <p className="text-sky-300 font-semibold">Weather + Chatbot</p>
-                  <p className="text-white/70 mt-0.5">GenAI + PHP / MySQL</p>
+                  <p className="text-white/70 mt-0.5">GenAI + Django / MySQL</p>
                 </div>
               </div>
             )}

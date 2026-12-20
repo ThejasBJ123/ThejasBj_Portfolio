@@ -145,7 +145,25 @@ export function FooterCTA({
                     {PROFILE.phone}
                   </a>
                 </p>
-                <p className="text-white/55 text-xs">B.E. ISE 2026 · CGPA 8.2/10</p>
+                <p className="text-white/55 text-xs">B.E. ISE 2026 (VTU) · CGPA 8.2/10</p>
+                <div className="flex items-center gap-4 pt-1 text-xs font-medium">
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4 hover:text-white transition"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4 hover:text-white transition"
+                  >
+                    GitHub
+                  </a>
+                </div>
               </div>
             </div>
           </div>

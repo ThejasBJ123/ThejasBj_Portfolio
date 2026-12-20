@@ -44,19 +44,27 @@ export function StoryPage({ darkRoom, onBackHome }: StoryPageProps) {
           >
             <div className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-wider text-[#5d6e58]">
               <GraduationCap className="h-4 w-4" />
-              <span>Education</span>
+              <span>Education Qualifications</span>
             </div>
-            <h3 className="mt-3 font-display text-xl sm:text-2xl font-bold tracking-tight">
-              {PROFILE.education.degree}
-            </h3>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">{PROFILE.education.college}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-medium">
-              <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-3 py-1">
-                CGPA {PROFILE.education.cgpa}
-              </span>
-              <span className="rounded-full border border-[var(--border-subtle)] px-3 py-1">
-                Class of {PROFILE.education.year}
-              </span>
+            <div className="mt-4 space-y-4">
+              {PROFILE.educationHistory.map((edu) => (
+                <div
+                  key={edu.level}
+                  className="border-b last:border-b-0 border-[var(--border-subtle)] pb-3 last:pb-0"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-base sm:text-lg font-bold tracking-tight">
+                      {edu.level}
+                    </h3>
+                    <span className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-xs font-semibold">
+                      {edu.score}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs sm:text-sm text-[var(--text-muted)]">
+                    {edu.institution} · {edu.year}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -69,10 +77,10 @@ export function StoryPage({ darkRoom, onBackHome }: StoryPageProps) {
           >
             <div className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-wider text-[#9A4D28]">
               <Award className="h-4 w-4" />
-              <span>Certifications</span>
+              <span>Certifications &amp; Achievements</span>
             </div>
             <h3 className="mt-3 font-display text-xl sm:text-2xl font-bold tracking-tight">
-              Verified Credentials
+              Recognition &amp; Credentials
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-[var(--text-muted)]">
               {PROFILE.certifications.map((cert) => (
