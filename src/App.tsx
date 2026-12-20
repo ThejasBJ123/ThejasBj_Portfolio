@@ -180,6 +180,7 @@ export function App() {
                 onOpenHire={() => setHireOpen(true)}
                 onSeeWork={() => scrollToElement('projects')}
                 onOpenAbilityCard={() => setAbilityOpen(true)}
+                onOpenCategory={handleOpenCategory}
               />
 
               <ProcessSection darkRoom={darkRoom} />

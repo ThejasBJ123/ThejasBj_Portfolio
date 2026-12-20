@@ -50,11 +50,11 @@ export function Navbar({
 
   const navTextClass = darkRoom
     ? 'text-[#f2efea]/75 hover:text-[#f2efea]'
-    : 'text-[#171616]/70 hover:text-[#171616]';
+    : 'text-[#171616]/75 hover:text-[#171616]';
 
   const activeTextClass = darkRoom
-    ? 'text-[#f2efea] underline decoration-1 underline-offset-4'
-    : 'text-[#171616] underline decoration-1 underline-offset-4';
+    ? 'text-[#f2efea] font-semibold underline decoration-1 underline-offset-4'
+    : 'text-[#171616] font-semibold underline decoration-1 underline-offset-4';
 
   const handleLinkClick = (route: PageRoute, scrollTargetId?: string) => {
     setMobileOpen(false);
@@ -62,35 +62,37 @@ export function Navbar({
   };
 
   return (
-    <header
-      className={`fixed top-0 right-0 left-0 z-40 transition-colors duration-500 backdrop-blur-md ${
-        darkRoom
-          ? 'bg-[#171616]/80 border-b border-white/10'
-          : 'bg-[#efece8]/85 border-b border-black/8'
-      }`}
-    >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-8">
-        {/* Mobile Brand + Menu toggle */}
-        <div className="flex items-center gap-3 lg:hidden">
+    <header className="fixed top-3 left-0 right-0 z-40 px-4 sm:px-6 lg:pr-20 pointer-events-none">
+      <div
+        className={`pointer-events-auto mx-auto flex h-12 max-w-[1360px] items-center justify-between rounded-full border px-4 sm:px-6 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-colors duration-500 ${
+          darkRoom
+            ? 'bg-[#1a1919]/82 border-white/15 text-[#f2efea]'
+            : 'bg-[#f5f2ee]/88 border-black/10 text-[#171616]'
+        }`}
+      >
+        {/* Left Brand Mark + Mobile Menu */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
-            className="rounded-lg p-1.5 transition hover:bg-black/5 dark:hover:bg-white/10"
+            className="lg:hidden rounded-full p-1 transition hover:bg-black/8"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
+
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
-            className="font-display text-sm font-semibold tracking-tight"
+            className="inline-flex items-center gap-2 font-display text-xs sm:text-[13px] font-extrabold tracking-tight uppercase cursor-pointer"
           >
-            {PROFILE.brandMark}
+            <span>THEJAS B.J.</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </button>
         </div>
 
         {/* Center Nav Links */}
-        <nav className="hidden lg:flex items-center gap-6 text-[13px] font-medium mx-auto">
+        <nav className="hidden lg:flex items-center gap-5 text-[12.5px] font-medium">
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
@@ -147,26 +149,28 @@ export function Navbar({
           </button>
         </nav>
 
-        {/* Local Time Pill */}
+        {/* Right Local Time Pill */}
         <div
-          className={`mr-10 sm:mr-14 flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] sm:text-xs transition-colors duration-500 ${
+          className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] shrink-0 transition-colors duration-500 ${
             darkRoom
-              ? 'border-white/15 bg-white/5 text-[#f2efea]/80'
-              : 'border-black/12 bg-black/[0.03] text-[#171616]/75'
+              ? 'border-white/15 bg-white/6 text-[#f2efea]/80'
+              : 'border-black/10 bg-black/[0.03] text-[#171616]/75'
           }`}
         >
-          <span className="opacity-70">Local time</span>
+          <span className="opacity-70 hidden sm:inline">Local time</span>
           <span className="font-semibold text-[var(--text-primary)]">{timePart}</span>
-          <span className="opacity-40">·</span>
-          <span className="hidden sm:inline opacity-80">{datePart}</span>
+          <span className="opacity-40 hidden md:inline">·</span>
+          <span className="hidden md:inline opacity-80">{datePart}</span>
         </div>
       </div>
 
       {/* Mobile Dropdown */}
       {mobileOpen && (
         <div
-          className={`lg:hidden border-t px-5 py-4 space-y-2.5 text-sm font-medium ${
-            darkRoom ? 'bg-[#171616] border-white/10' : 'bg-[#efece8] border-black/10'
+          className={`pointer-events-auto lg:hidden mt-2 mx-auto max-w-[1360px] rounded-2xl border px-5 py-4 space-y-2.5 text-sm font-medium shadow-xl backdrop-blur-xl ${
+            darkRoom
+              ? 'bg-[#1a1919]/95 border-white/15 text-[#f2efea]'
+              : 'bg-[#f5f2ee]/95 border-black/10 text-[#171616]'
           }`}
         >
           <button
