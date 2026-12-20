@@ -207,12 +207,33 @@ body {
   animation: leafScan 2.6s ease-in-out infinite;
 }
 
+/* Infinite footer marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 26s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet-in,
   .animate-page-enter,
   .animate-modal-in,
   .animate-leaf-scan,
+  .animate-marquee,
   .cord-sway,
   .flip-card-inner {
     transition: none !important;

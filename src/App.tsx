@@ -154,7 +154,7 @@ export function App() {
   );
 
   return (
-    <div className="plaster-bg min-h-screen text-[var(--text-primary)] relative selection:bg-[#5d6e58] selection:text-white">
+    <div className="plaster-bg min-h-screen text-[var(--text-primary)] relative selection:bg-[#e10b27] selection:text-white">
       {/* Subtle 3D Three.js WebGL Ambient Scene */}
       <AmbientCanvas darkRoom={darkRoom} />
 
