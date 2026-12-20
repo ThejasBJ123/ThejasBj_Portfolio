@@ -222,6 +222,22 @@ body {
   animation: hairlineGlide 7s ease-in-out infinite;
 }
 
+/* One-by-one project swap animation */
+@keyframes swapSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(22px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-swap-in {
+  animation: swapSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet-in,
@@ -229,6 +245,7 @@ body {
   .animate-modal-in,
   .animate-leaf-scan,
   .animate-hairline,
+  .animate-swap-in,
   .cord-sway,
   .flip-card-inner {
     transition: none !important;
