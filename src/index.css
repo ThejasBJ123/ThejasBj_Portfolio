@@ -207,24 +207,19 @@ body {
   animation: leafScan 2.6s ease-in-out infinite;
 }
 
-/* Infinite footer marquee */
-@keyframes marqueeScroll {
+/* Subtle footer top hairline shimmer */
+@keyframes hairlineGlide {
   0% {
-    transform: translateX(0%);
+    background-position: 200% 0%;
   }
   100% {
-    transform: translateX(-50%);
+    background-position: -200% 0%;
   }
 }
 
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 26s linear infinite;
-}
-
-.marquee-wrapper:hover .animate-marquee {
-  animation-play-state: paused;
+.animate-hairline {
+  background-size: 200% 100%;
+  animation: hairlineGlide 7s ease-in-out infinite;
 }
 
 /* Reduced motion */
@@ -233,7 +228,7 @@ body {
   .animate-page-enter,
   .animate-modal-in,
   .animate-leaf-scan,
-  .animate-marquee,
+  .animate-hairline,
   .cord-sway,
   .flip-card-inner {
     transition: none !important;

@@ -16,14 +16,6 @@ interface FooterCTAProps {
   onBackToTop: () => void;
 }
 
-const MARQUEE_PHRASES = [
-  "LET'S BUILD SOMETHING GREAT",
-  'PYTHON & DJANGO',
-  'REST APIs & MYSQL',
-  'UI/UX & CREATIVE DESIGN',
-  'OPEN TO WORK · BENGALURU',
-];
-
 export function FooterCTA({
   onOpenHire,
   onSeeWork,
@@ -104,20 +96,47 @@ export function FooterCTA({
           }}
         />
 
-        {/* Infinite Top Marquee Strip */}
-        <div className="marquee-wrapper relative z-10 border-b border-white/10 bg-[#e10b27] text-white py-2.5 overflow-hidden select-none">
-          <div className="animate-marquee flex items-center gap-8 text-[11px] font-mono-tech font-semibold uppercase tracking-[0.22em]">
-            {[...MARQUEE_PHRASES, ...MARQUEE_PHRASES].map((phrase, idx) => (
-              <span key={idx} className="inline-flex items-center gap-8 whitespace-nowrap">
-                <span>{phrase}</span>
-                <span className="opacity-60">✦</span>
-              </span>
-            ))}
+        {/* Subtle Architectural Grid fading softly from top */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-70"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+            maskImage: 'linear-gradient(to bottom, black 10%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 10%, transparent 100%)',
+          }}
+        />
+
+        {/* Refined Shimmering Top Hairline Accent */}
+        <div
+          aria-hidden="true"
+          className="animate-hairline relative z-10 h-[1.5px] w-full"
+          style={{
+            backgroundImage:
+              'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 25%, rgba(225,11,39,0.85) 50%, rgba(255,255,255,0.08) 75%, transparent 100%)',
+          }}
+        />
+
+        {/* Minimal Editorial Top Status Bar */}
+        <div className="relative z-10 border-b border-white/8 px-6 sm:px-14 py-4 flex flex-wrap items-center justify-between gap-3 text-[10px] sm:text-[11px] font-mono-tech uppercase tracking-[0.18em] text-white/55">
+          <div className="inline-flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Bengaluru, IN · Available for 2026 Roles</span>
           </div>
+          <button
+            type="button"
+            onClick={onOpenHire}
+            className="group inline-flex items-center gap-1.5 text-white/75 hover:text-white transition-colors cursor-pointer"
+          >
+            <span>Start a conversation</span>
+            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 text-[#e10b27]" />
+          </button>
         </div>
 
         {/* Main Footer Content */}
-        <div className="relative z-10 px-6 sm:px-14 pt-16 sm:pt-20 pb-8">
+        <div className="relative z-10 px-6 sm:px-14 pt-14 sm:pt-20 pb-8">
           <div className="mx-auto max-w-6xl">
             {/* Status Dot */}
             <div className="footer-reveal inline-flex items-center gap-2 text-[11px] font-mono-tech uppercase tracking-[0.16em] text-white/65">
